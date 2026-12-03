@@ -85,12 +85,10 @@ export default async function HomePage({
   searchParams: Promise<{ spec?: string }>;
 }) {
   const [hero, sp] = await Promise.all([loadHeroData(), searchParams]);
-  const hasGroqKey = Boolean(process.env.GROQ_API_KEY);
 
   return (
     <ArenaClient
       initialHero={hero}
-      hasGroqKey={hasGroqKey}
       initialSpec={typeof sp.spec === 'string' ? sp.spec : ''}
     />
   );

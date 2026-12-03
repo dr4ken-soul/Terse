@@ -12,7 +12,7 @@ import { TapeOutDialog } from '@/components/ui/TapeOutDialog';
 import { IconArrowRight, IconCheck, IconClose, IconCopy } from '@/components/ui/Icons';
 import { EXAMPLE_SPECS, parseSpec } from '@/lib/engine/spec';
 import { CandidateResult, LaneId } from '@/lib/agents/types';
-import { RunEvent, RunMode } from '@/lib/agents/runner';
+import { RunEvent } from '@/lib/agents/runner';
 
 export type HeroData = {
   deployed:
@@ -53,11 +53,31 @@ export type HeroData = {
 
 type ArenaClientProps = {
   initialHero: HeroData;
-  hasGroqKey: boolean;
   initialSpec?: string;
 };
 
 type ArenaPhase = 'idle' | 'running' | 'halted' | 'verdict';
+
+const CENSUS_STRIP_ROWS = [
+  {
+    label: '4-bit adder, carry in',
+    values: '36 gates · 72 gates',
+    note: 'half the gates exist',
+    href: '/catalogue/adder-4bit-cin-36-1e6d13',
+  },
+  {
+    label: '8-bit adder, carry in',
+    values: '72 gates · 140 gates',
+    note: 'half the gates exist',
+    href: '/catalogue/adder-8bit-cin-72-a99841',
+  },
+  {
+    label: 'NAND, 2 inputs',
+    values: '3 gates',
+    note: 'copied 170 times',
+    href: '/catalogue/nand-all-3-91c81e',
+  },
+] as const;
 
 const INITIAL_LANES: CandidateResult[] = [
   {
@@ -104,11 +124,10 @@ const INITIAL_LANES: CandidateResult[] = [
   },
 ];
 
-export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: ArenaClientProps) {
+export function ArenaClient({ initialHero, initialSpec = '' }: ArenaClientProps) {
   const { resolvedReducedMotion, setAgentLanes, resetAgentLanes } = useApp();
 
   const [specText, setSpecText] = useState(initialSpec || EXAMPLE_SPECS[0].text);
-  const [mode, setMode] = useState<RunMode>(hasGroqKey ? 'groq' : 'deterministic');
   const [phase, setPhase] = useState<ArenaPhase>('idle');
   const [parseError, setParseError] = useState<{ clause: string; message: string } | null>(null);
   const [runError, setRunError] = useState<string | null>(null);
@@ -201,22 +220,6 @@ export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: Arena
         setLanes(
           INITIAL_LANES.map((l) => ({
             ...l,
-            model:
-              mode === 'groq'
-                ? l.model
-                : l.id === 'a'
-                  ? 'deterministic/canonical-nand'
-                  : l.id === 'b'
-                    ? 'deterministic/nand-tree-4'
-                    : 'deterministic/factored-sop',
-            shortName:
-              mode === 'groq'
-                ? l.shortName
-                : l.id === 'a'
-                  ? 'canonical'
-                  : l.id === 'b'
-                    ? 'nand-tree'
-                    : 'factored',
             status: 'proposing',
           }))
         );
@@ -235,7 +238,6 @@ export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: Arena
           signal: ctrl.signal,
           body: JSON.stringify({
             spec: specText,
-            mode,
             completedLanes: resumeCompleted,
           }),
         });
@@ -302,7 +304,7 @@ export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: Arena
         stopClock();
       }
     },
-    [specText, mode, stopClock]
+    [specText, stopClock]
   );
 
   const handleCancel = () => {
@@ -482,42 +484,12 @@ export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: Arena
 
           {/* Input block */}
           <motion.div {...staggerProps(0.4)} className="mt-10 max-w-[720px]">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <label
-                htmlFor="spec-textarea"
-                className="font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.12em] text-[var(--ink-muted)]"
-              >
-                Describe a rule to begin.
-              </label>
-
-              {/* Engine mode switch: Live Groq vs Deterministic baseline */}
-              <div className="inline-flex rounded-[2px] border border-[var(--line)] bg-[var(--surface)] p-0.5 font-[family-name:var(--font-mono)] text-[11px]">
-                <button
-                  type="button"
-                  aria-pressed={mode === 'groq'}
-                  onClick={() => setMode('groq')}
-                  className={`rounded-[2px] px-2.5 py-1 transition-colors duration-[120ms] ${
-                    mode === 'groq'
-                      ? 'bg-[var(--surface-3)] text-[var(--ink)]'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-soft)]'
-                  }`}
-                >
-                  Groq (3 models)
-                </button>
-                <button
-                  type="button"
-                  aria-pressed={mode === 'deterministic'}
-                  onClick={() => setMode('deterministic')}
-                  className={`rounded-[2px] px-2.5 py-1 transition-colors duration-[120ms] ${
-                    mode === 'deterministic'
-                      ? 'bg-[var(--surface-3)] text-[var(--ink)]'
-                      : 'text-[var(--ink-muted)] hover:text-[var(--ink-soft)]'
-                  }`}
-                >
-                  Deterministic
-                </button>
-              </div>
-            </div>
+            <label
+              htmlFor="spec-textarea"
+              className="block font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.12em] text-[var(--ink-muted)]"
+            >
+              Describe a rule to begin.
+            </label>
 
             <textarea
               id="spec-textarea"
@@ -538,11 +510,6 @@ export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: Arena
 
             <div className="mt-2 flex flex-wrap items-center justify-between gap-2 font-[family-name:var(--font-mono)] text-[12px] text-[var(--ink-muted)]">
               <span>{specText.length} chars · ⌘↵ to run</span>
-              {mode === 'groq' && !hasGroqKey && (
-                <span className="text-[var(--warn)]">
-                  GROQ_API_KEY missing on server — live Groq lanes will halt, or switch to Deterministic
-                </span>
-              )}
             </div>
 
             {parseError && (
@@ -586,6 +553,35 @@ export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: Arena
               ))}
             </div>
           </motion.div>
+
+          {/* Census snapshot strip (frozen 2026-12-01 snapshot, block 77,348,110) */}
+          <section className="mt-12 border-t border-[var(--line)]">
+            <div className="flex h-12 items-center justify-between gap-4 border-b border-[var(--line)]">
+              <span className="shrink-0 font-[family-name:var(--font-mono)] text-[12px] uppercase tracking-[0.12em] text-[var(--ink-muted)]">
+                WHAT THE CENSUS FOUND
+              </span>
+              <span className="min-w-0 truncate text-right font-[family-name:var(--font-mono)] text-[12px] text-[var(--ink-muted)] tabular-nums">
+                76 distinct netlists across 1,161 circuits · block 77,348,110
+              </span>
+            </div>
+            {CENSUS_STRIP_ROWS.map((row) => (
+              <Link
+                key={row.href}
+                href={row.href}
+                className="grid h-12 grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-3 sm:gap-6 border-b border-[var(--line)] transition-colors duration-[120ms] hover:text-[var(--ink-soft)]"
+              >
+                <span className="truncate font-[family-name:var(--font-body)] text-[15px] text-[var(--ink)]">
+                  {row.label}
+                </span>
+                <span className="font-[family-name:var(--font-mono)] text-[13px] sm:text-[14px] tabular-nums text-[var(--ink-muted)]">
+                  {row.values}
+                </span>
+                <span className="hidden sm:inline font-[family-name:var(--font-mono)] text-[14px] tabular-nums text-[var(--ink-muted)]">
+                  {row.note}
+                </span>
+              </Link>
+            ))}
+          </section>
         </section>
       )}
 
@@ -593,12 +589,24 @@ export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: Arena
       {(phase === 'running' || phase === 'halted') && (
         <section aria-labelledby="arena-running-title" className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-4 border-b border-[var(--line)] pb-4">
-            <h1
-              id="arena-running-title"
-              className="font-[family-name:var(--font-display)] text-[24px] leading-[1.2] md:text-[32px]"
-            >
-              {phase === 'halted' ? 'Run halted' : 'Competing netlists'}
-            </h1>
+            <div>
+              <h1
+                id="arena-running-title"
+                className="font-[family-name:var(--font-display)] text-[24px] leading-[1.2] md:text-[32px]"
+              >
+                {phase === 'halted' ? 'Run halted' : 'Competing netlists'}
+              </h1>
+              {phase === 'halted' && (
+                <p
+                  role="alert"
+                  className="mt-1 font-[family-name:var(--font-mono)] text-[13px] text-[var(--fail)]"
+                >
+                  {lanes.find((l) => l.status === 'failed')?.errorClass ??
+                    runError ??
+                    'Agent lane failed'}
+                </p>
+              )}
+            </div>
             <div className="flex items-center gap-3">
               {phase === 'halted' && (
                 <button
@@ -618,15 +626,6 @@ export function ArenaClient({ initialHero, hasGroqKey, initialSpec = '' }: Arena
               </button>
             </div>
           </div>
-
-          {runError && (
-            <div
-              role="alert"
-              className="rounded-[2px] border border-[color-mix(in_srgb,var(--fail)_40%,transparent)] bg-[var(--surface)] px-4 py-3 font-[family-name:var(--font-mono)] text-[13px] text-[var(--fail)]"
-            >
-              {runError}
-            </div>
-          )}
 
           <div className="mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]">
             {/* Left rail */}

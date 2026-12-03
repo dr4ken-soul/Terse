@@ -35,14 +35,13 @@ export default async function RunPermalinkPage({
     );
   }
 
-  // Recompute deterministically on the server from URL-encoded spec
-  const mode = decoded.mode === 'groq' && process.env.GROQ_API_KEY ? 'groq' : 'deterministic';
+  // Recompute on the server from URL-encoded spec via the Groq pipeline
   const ctrl = new AbortController();
   let rankedEvent: Extract<Awaited<ReturnType<typeof executeRun>>, { type: 'ranked' }> | null = null;
   let errorMsg: string | null = null;
 
   try {
-    const res = await executeRun(decoded.specText, mode, () => undefined, ctrl.signal);
+    const res = await executeRun(decoded.specText, 'groq', () => undefined, ctrl.signal);
     if (res.type === 'ranked') rankedEvent = res;
   } catch (err) {
     errorMsg = err instanceof Error ? err.message : 'Unable to recompute run.';

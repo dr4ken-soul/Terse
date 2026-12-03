@@ -1,5 +1,5 @@
 import { NextRequest } from 'next/server';
-import { executeRun, RunMode } from '@/lib/agents/runner';
+import { executeRun } from '@/lib/agents/runner';
 import { CandidateResult, LaneId } from '@/lib/agents/types';
 import { parseSpec } from '@/lib/engine/spec';
 
@@ -9,7 +9,6 @@ export const maxDuration = 60;
 export async function POST(req: NextRequest) {
   let body: {
     spec?: string;
-    mode?: RunMode;
     completedLanes?: Partial<Record<LaneId, CandidateResult>>;
   };
 
@@ -28,15 +27,6 @@ export async function POST(req: NextRequest) {
     return Response.json({ error: parsed.error }, { status: 400 });
   }
 
-  const requestedMode: RunMode =
-    body.mode === 'deterministic'
-      ? 'deterministic'
-      : body.mode === 'groq'
-        ? 'groq'
-        : process.env.GROQ_API_KEY
-          ? 'groq'
-          : 'groq';
-
   const encoder = new TextEncoder();
   const stream = new ReadableStream({
     async start(controller) {
@@ -47,7 +37,7 @@ export async function POST(req: NextRequest) {
       try {
         await executeRun(
           specText,
-          requestedMode,
+          'groq',
           (ev) => send(ev),
           req.signal,
           body.completedLanes

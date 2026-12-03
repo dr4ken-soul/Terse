@@ -310,8 +310,19 @@ Terse
    fails, that beat renders `Unavailable` with its error class, never a placeholder number.
 3. **Input block** `mt-10 max-w-[720px]`: the textarea, the primary `Run the competition`, and the
    hint `Free to run. No wallet needed.`
+   **No mode switch.** There is no model-mode switch anywhere in the arena. Every run executes
+   the three Groq models (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`), runs
+   the deterministic minimiser on each proposal, and verifies equivalence. If `GROQ_API_KEY` is
+   missing, the run fails at the stage header with `GROQ_API_KEY missing` and one recovery action.
 4. **Example specs** `mt-4 flex flex-wrap gap-2`: three ghost chips that fill the textarea with a
    real rule (`Payday cap`, `Allowlist with cooling off`, `Quorum threshold`).
+5. **Census strip** `mt-12 border-t border-[var(--line)]`: directly after the example chips and
+   directly before the footer. Heading row (`h-12`, `WHAT THE CENSUS FOUND` left,
+   `76 distinct netlists across 1,161 circuits · block 77,348,110` right) and three `h-12` rows
+   (`4-bit adder, carry in` `36 gates · 72 gates` `half the gates exist`; `8-bit adder, carry in`
+   `72 gates · 140 gates` `half the gates exist`; `NAND, 2 inputs` `3 gates` `copied 170 times`),
+   each linking to its specimen detail route, using `--ink` and `--ink-muted` only (never `--pass`),
+   with no count-up or animation. Gap to the footer is ≤96px at 1440px and 360px.
 
 **Running.** Per the approved progressive model, `mt-8 grid grid-cols-1 gap-6 lg:grid-cols-[320px_minmax(0,1fr)]`.
 Left rail (`lg:sticky lg:top-20`) holds the spec read-only in mono 13px plus `Edit spec` and the run

@@ -84,6 +84,25 @@ describe('Spec parser, runner, permalink, and calldata', () => {
     }
   });
 
+  it('halts with GROQ_API_KEY missing when key is absent and produces no verdict', async () => {
+    const prevKey = process.env.GROQ_API_KEY;
+    delete process.env.GROQ_API_KEY;
+    try {
+      const ctrl = new AbortController();
+      const res = await executeRun('a:1, b:1; a and b', 'groq', () => undefined, ctrl.signal);
+      expect(res.type).toBe('ranked');
+      if (res.type === 'ranked') {
+        expect(res.halted).toBe(true);
+        expect(res.winnerId).toBeNull();
+        expect(res.candidates.every((c) => c.status === 'failed' && c.errorClass === 'GROQ_API_KEY missing')).toBe(
+          true
+        );
+      }
+    } finally {
+      if (prevKey !== undefined) process.env.GROQ_API_KEY = prevKey;
+    }
+  });
+
   it('encodes tapeout(bytes,uint32,uint32) with selector 0x7bd3ac1d', () => {
     const data = encodeTapeoutCalldata('0x00000002000003', 2, 1);
     expect(data.startsWith('0x7bd3ac1d')).toBe(true);

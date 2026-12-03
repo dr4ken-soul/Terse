@@ -44,6 +44,13 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   overflow-x: clip;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar {
+  display: none;
 }
 
 /* Stage panel texture: faint interior hairline grid on the stage panel only */

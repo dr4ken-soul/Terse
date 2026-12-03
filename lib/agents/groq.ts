@@ -109,6 +109,7 @@ class GroqAdapter implements AgentAdapter {
     const timeoutSignal = AbortSignal.timeout(30_000);
     const combinedSignal = AbortSignal.any([signal, timeoutSignal]);
 
+    const isQwen = this.model === 'qwen/qwen3.8-27b';
     let res: Response;
     try {
       res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
@@ -121,8 +122,8 @@ class GroqAdapter implements AgentAdapter {
         body: JSON.stringify({
           model: this.model,
           temperature: 0.2,
-          max_tokens: 1800,
-          response_format: { type: 'json_object' },
+          max_tokens: isQwen ? 900 : 1800,
+          ...(isQwen ? { response_format: { type: 'json_object' } } : { reasoning_effort: 'low' }),
           messages: [
             {
               role: 'system',
