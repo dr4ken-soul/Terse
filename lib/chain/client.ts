@@ -59,7 +59,8 @@ export const TRANSISTOR_ABI = parseAbi([
 ]);
 
 export function getXLayerClient() {
-  const url = process.env.XLAYER_RPC_URL || DEFAULT_XLAYER_RPC;
+  const raw = (process.env.XLAYER_RPC_URL ?? '').replace(/^\uFEFF/, '').trim();
+  const url = raw || DEFAULT_XLAYER_RPC;
   return createPublicClient({
     chain: xlayerChain,
     transport: http(url, { timeout: 15_000, retryCount: 2 }),
