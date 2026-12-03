@@ -1,0 +1,60 @@
+{
+  "blockNumber": 77491122,
+  "targets": [
+    {
+      "cpu": "0x646b3c54ef46dc432025367e923610479f3e78f7",
+      "nextId": 67,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorToken": "0x2Fed9577e9dE74dDE8268fb6f7936a63A56844e7",
+      "mintPriceWei": "33330000",
+      "minted": "212",
+      "supplyCap": "9999",
+      "remainingSupply": "9787",
+      "blockNumber": 77491122
+    },
+    {
+      "cpu": "0x60918c204f3c94630d3d793738fc36293c8405d6",
+      "nextId": 1022,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorToken": "0x0F7E9ed401Fe35010eBC4d021a204bA031A23194",
+      "mintPriceWei": "1000000000000",
+      "minted": "16511",
+      "supplyCap": "1000000000000",
+      "remainingSupply": "999999983489",
+      "blockNumber": 77491122
+    },
+    {
+      "cpu": "0xf044d395c91e77459e6b2155015e14f0dd9b349f",
+      "nextId": 109,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorToken": "0xe092b516fa13d12a4915c40aA1b27e91C2f990A4",
+      "mintPriceWei": "660000000000000",
+      "minted": "25996",
+      "supplyCap": "100000",
+      "remainingSupply": "74004",
+      "blockNumber": 77491122
+    },
+    {
+      "cpu": "0x4f3b708af365b8f339dd35a8985ffe06c2553400",
+      "nextId": 51,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorToken": "0xadDA7D40d5c79022114d65a68140b450Fe3765b2",
+      "mintPriceWei": "1000000000000000",
+      "minted": "324431",
+      "supplyCap": "1000000",
+      "remainingSupply": "675569",
+      "blockNumber": 77491122
+    },
+    {
+      "cpu": "0xf5c2bca1f38c6861f6d1303c0cbe840671ae4298",
+      "nextId": 131,
+      "tapeoutFeeWei": "1300000000000000",
+      "transistorToken": "0x262AC40c10e0ecC606681B7687BA64E80D85d343",
+      "mintPriceWei": "10000000000000000",
+      "minted": "10975",
+      "supplyCap": "90000",
+      "remainingSupply": "79025",
+      "blockNumber": 77491122
+    }
+  ]
+}

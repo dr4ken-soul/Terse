@@ -1,0 +1,106 @@
+@import "tailwindcss";
+@import "@xyflow/react/dist/style.css";
+
+:root {
+  --bg:          #08090A;
+  --surface:     #0B0D0F;
+  --surface-2:   #111417;
+  --surface-3:   #171B1F;
+  --ink:         #F3F5F6;
+  --ink-soft:    #B6BEC3;
+  --ink-muted:   #79838A;
+  --line:        rgba(243, 245, 246, 0.12);
+  --line-strong: rgba(243, 245, 246, 0.28);
+  --pass:        #37D67A;
+  --fail:        #FF6B6B;
+  --warn:        #E8B45A;
+  --grid-ink:    rgba(243, 245, 246, 0.04);
+
+  --font-display: var(--font-archivo), system-ui, sans-serif;
+  --font-body:    var(--font-inter), system-ui, sans-serif;
+  --font-mono:    var(--font-ibm-plex-mono), ui-monospace, monospace;
+
+  /* spacing, 8px base */
+  --s-1: 8px;
+  --s-2: 16px;
+  --s-3: 24px;
+  --s-4: 32px;
+  --s-5: 48px;
+  --s-6: 64px;
+  --s-7: 96px;
+
+  /* motion */
+  --dur-fast: 120ms;
+  --dur-base: 200ms;
+  --dur-slow: 320ms;
+  --dur-beat: 560ms;
+  --ease-out:   cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-inout: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+html,
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  overflow-x: clip;
+}
+
+/* Stage panel texture: faint interior hairline grid on the stage panel only */
+.stage-panel-grid {
+  background-image:
+    repeating-linear-gradient(
+      to right,
+      rgba(243, 245, 246, 0.03) 0,
+      rgba(243, 245, 246, 0.03) 1px,
+      transparent 1px,
+      transparent 24px
+    ),
+    repeating-linear-gradient(
+      to bottom,
+      rgba(243, 245, 246, 0.03) 0,
+      rgba(243, 245, 246, 0.03) 1px,
+      transparent 1px,
+      transparent 24px
+    );
+}
+
+/* Horizontal fade edge for scrollable mono bit strings and netlists */
+.scroll-fade-x {
+  mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to right, black 0%, black 92%, transparent 100%);
+}
+
+/* React Flow overrides to match Assay Office token set */
+.react-flow {
+  background: transparent !important;
+}
+
+.react-flow__attribution {
+  display: none !important;
+}
+
+.react-flow__controls {
+  box-shadow: none !important;
+  border: 1px solid var(--line-strong);
+  border-radius: 2px;
+  background: var(--surface-2);
+}
+
+.react-flow__controls-button {
+  background: var(--surface-2) !important;
+  border-bottom: 1px solid var(--line) !important;
+  color: var(--ink-soft) !important;
+  fill: currentColor !important;
+}
+
+.react-flow__controls-button:hover {
+  background: var(--surface-3) !important;
+  color: var(--ink) !important;
+}
+
+/* Native dialog backdrop */
+dialog::backdrop {
+  background: rgba(8, 9, 10, 0.78);
+  backdrop-filter: blur(2px);
+}
