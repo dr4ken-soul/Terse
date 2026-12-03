@@ -199,7 +199,7 @@ Rate limits (user-supplied): 30 RPM, 8K TPM, 1,000 requests/day. Design conseque
 | `lib/engine/tap02.ts` | decode, simulate, classify: a **direct port** of the validated Python in `CORE_ENGINE.md` | pure |
 | `lib/engine/minimize.ts` | remove gates whose elimination preserves the truth table; loop to fixed point | pure |
 | `lib/engine/truth.ts` | exhaustive ≤16 bits, sampled above, per `CORE_ENGINE.md` §5 | pure |
-| `lib/agents/*` | 3 Groq adapters + 3 deterministic strategies (same interface) | server |
+| `lib/agents/*` | 3 Groq adapters (production `/api/run`, no mode switch) + internal deterministic test baselines | server |
 | `components/graph/GateGraph` | React Flow canvas, custom node, dagre layout, reduced-motion aware | props only |
 | `components/ui/EquivalenceStrip` | the trust atom | props only |
 | `app/api/run` | orchestration, SSE stream, queue, timeout | server |
@@ -247,8 +247,8 @@ Reserved geometry prevents layout shift. No animation runs offscreen or in a hid
 | 1 | Engine port + golden tests | this doc approved | `npm test` passes against census vectors |
 | 2 | Chain reads + `/verify` | 1 | paste a processor and circuit, get a verdict |
 | 3 | Catalogue + detail from snapshot | 1 | a browsable library with real numbers |
-| 4 | Arena with deterministic strategies | 1, 2 | full loop without any AI |
-| 5 | Groq agents behind the same interface | 4 | three live models competing |
+| 4 | Arena deterministic test baseline | 1, 2 | internal baseline adapters verified in unit tests (not exposed as a UI mode switch) |
+| 5 | Groq agents (production arena) | 4 | three live Groq models competing; missing `GROQ_API_KEY` halts at stage header with no fallback |
 | 6 | Tape-out path | 2 | one real transaction at the end |
 | 7 | Method page | 6 | diagrams from real data |
 | 8 | Polish, a11y, reduced motion, mobile pass | all | acceptance criteria met |

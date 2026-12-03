@@ -424,6 +424,8 @@ logo `h-8` or typeset wordmark, one line describing the product), links, chain f
 (factory, market, chain 196, census block, licence). Below: the **Motion control**
 (`Reduce motion` switch, persisted in `localStorage`, defaulting to the OS setting) and the line
 `Read-only against mainnet except the tape-out action.` No newsletter, no closing slogan.
+`<main>` uses natural document height (no `flex-1` or forced `min-height` spacer) so the gap
+between the last content block and the footer stays ≤96px at both 1440px and 360px.
 
 ## 7. Interaction, states, motion
 
@@ -487,7 +489,9 @@ shown to the user.
 | 200% zoom | grids collapse to one column, rem-based type | — | no clipping |
 
 Horizontal scrolling is permitted only for the bit string and the netlist block, each with a
-visible fade affordance.
+visible fade affordance. Page-level right-edge browser scrollbars are hidden across all routes
+(`scrollbar-width: none` and `::-webkit-scrollbar { display: none }`) while preserving wheel,
+trackpad, touch, and keyboard scrolling.
 
 ## 9. Accessibility
 

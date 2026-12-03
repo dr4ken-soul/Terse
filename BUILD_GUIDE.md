@@ -59,10 +59,12 @@ configured and verified except those two permitted steps.
    ships before anything with AI in it.
 6. **Catalogue.** Static from the snapshot, lead specimens, grid, table toggle, cinematic focus
    mode, detail route. No wallet, no AI.
-7. **Arena with deterministic strategies.** Full loop: spec → vectors → three deterministic
-   candidates → minimise → verify → rank → permalink. Everything works with the AI switched off.
-8. **Groq agents.** Three adapters behind the same interface, server-side queue, 30s timeout,
-   halt-and-resume failure behaviour. Prompts ≤2,500 tokens, netlists as JSON.
+7. **Arena baseline (internal only).** Spec → vectors → minimiser → verify → rank → permalink
+   verified in unit tests. No mode switch is shipped in the UI.
+8. **Groq agents.** Three live Groq adapters (`openai/gpt-oss-120b`, `qwen/qwen3.8-27b`,
+   `openai/gpt-oss-20b`), server-side queue, 30s timeout, halt-and-resume failure behaviour. Prompts
+   ≤2,500 tokens, netlists as JSON. Missing `GROQ_API_KEY` halts at the stage header with
+   `GROQ_API_KEY missing` and produces no verdict.
 9. **Tape-out.** `/api/tapeout` returns an unsigned payload; the browser signs; receipt handling
    for pending, confirmed, rejected, reverted. One transaction per intent.
 10. **Method page.** Four rungs, art-directed diagrams, at least two generated from a real

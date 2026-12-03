@@ -67,9 +67,15 @@ machine, another drive or a mirrored copy.
 - Server holds `GROQ_API_KEY`. No secret may reach the client bundle. Verify by grepping the
   build output before claiming done.
 - Groq limits: 30 RPM, 8K TPM, 1,000 requests/day. One run is exactly three calls, prompts
-  ≤ 2,500 tokens, netlists as compact JSON, concurrent runs queued server-side.
+  ≤ 2,500 tokens, netlists as compact JSON, concurrent runs queued server-side. Per-model
+  output budgets: `qwen/qwen3.8-27b` uses `max_tokens: 900` (1,000 OTPM tier limit) with
+  `response_format: { type: 'json_object' }`; `openai/gpt-oss-120b` and `openai/gpt-oss-20b`
+  use `max_tokens: 1800` with `reasoning_effort: 'low'`.
 - Verify model IDs against Groq's live `/v1/models` at build time. The supplied IDs are
   `openai/gpt-oss-120b`, `qwen/qwen3.8-27b`, `openai/gpt-oss-20b`.
+  Note on assets: `terse-logo-32.png` was absent from `S:\Hackathon\Terse\assets`, so
+  `logo-64.png` (`69×64`) is used as the `<img>` `src` at `h-8` (`32px`) alongside `logo-96.png`
+  without regenerating or altering any supplied file.
 - Verification policy: exhaustive to 16 input bits (65,536 rows); above that, 4,096 random plus
   structured vectors. **The UI must say which one was used.** Never label a sampled run as
   exhaustive.
